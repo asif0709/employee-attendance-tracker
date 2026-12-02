@@ -1,3 +1,5 @@
+[![Java CI](https://github.com/asif0709/employee-attendance-tracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asif0709/employee-attendance-tracker/actions/workflows/ci.yml)
+
 # AttendEase — Employee Attendance Tracker
 
 A web-based employee and attendance management application built with Java, Spring Boot, Spring Data JPA, MySQL, HTML, CSS, and JavaScript.
@@ -120,7 +122,7 @@ With a reachable MySQL database configured:
 ./mvnw test
 ```
 
-GitHub Actions also runs the Maven test suite against a temporary MySQL service for pushes and pull requests.
+GitHub Actions runs the Maven verification workflow against a temporary MySQL service on pushes and pull requests. The repository's three initial workflow runs are shown as successful in GitHub Actions.
 
 ## REST API
 
