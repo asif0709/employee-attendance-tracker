@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>AttendEase</h2>
+    <p class="tagline">Employee Management</p>
+
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('employees')">Employees</button>
+    <button onclick="showPage('attendance')">Attendance</button>
+    <button onclick="showPage('reports')">Reports</button>
+</div>
+
+<main class="main-content">
+    <header>
+        <div>
+            <h1>Employee Attendance Tracker</h1>
+            <p>Manage your workforce in one place.</p>
+        </div>
+        <span class="admin">Administrator</span>
+    </header>
+
+    <section id="dashboard" class="page">
+        <h2>Dashboard Overview</h2>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Total Employees</p>
+                <h2 id="totalEmployees">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Present Today</p>
+                <h2 id="presentCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Absent Today</p>
+                <h2 id="absentCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>On Leave</p>
+                <h2 id="leaveCount">0</h2>
+            </div>
+        </div>
+
+        <h2>Recent Employees</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardEmployees"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="employees" class="page hidden">
+        <h2>Employee Management</h2>
+
+        <form id="employeeForm">
+            <input type="hidden" id="employeeId">
+
+            <input id="firstName" placeholder="First name" required>
+            <input id="lastName" placeholder="Last name" required>
+            <input id="email" type="email" placeholder="Email" required>
+            <input id="phone" placeholder="Phone">
+            <input id="department" placeholder="Department">
+            <input id="designation" placeholder="Designation">
+            <label>Joining Date</label>
+            <input id="joiningDate" type="date" required>
+
+            <button type="submit">Save Employee</button>
+            <button type="button" onclick="resetEmployeeForm()">Clear</button>
+        </form>
+
+        <input id="employeeSearch" placeholder="Search employees..." oninput="renderEmployees()">
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="attendance" class="page hidden">
+        <h2>Mark Attendance</h2>
+
+        <form id="attendanceForm">
+            <label>Employee</label>
+            <select id="attendanceEmployee" required></select>
+
+            <label>Date</label>
+            <input id="attendanceDate" type="date" required>
+
+            <label>Status</label>
+            <select id="attendanceStatus" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Leave">Leave</option>
+            </select>
+
+            <label>Check-in</label>
+            <input id="checkIn" type="time">
+
+            <label>Check-out</label>
+            <input id="checkOut" type="time">
+
+            <button type="submit">Save Attendance</button>
+        </form>
+    </section>
+
+    <section id="reports" class="page hidden">
+        <h2>Attendance History</h2>
+
+        <button onclick="loadAttendance()">Refresh Report</button>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Date</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <p id="message"></p>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
