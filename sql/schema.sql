@@ -18,13 +18,12 @@ CREATE TABLE IF NOT EXISTS attendance (
     attendance_id INT NOT NULL AUTO_INCREMENT,
     employee_id INT NOT NULL,
     attendance_date DATE NOT NULL,
-    status VARCHAR(20) NOT NULL,
+    status VARCHAR(255) NOT NULL,
     check_in TIME,
     check_out TIME,
     PRIMARY KEY (attendance_id),
+    KEY idx_attendance_date (attendance_date),
     CONSTRAINT fk_attendance_employee
         FOREIGN KEY (employee_id)
         REFERENCES employees(employee_id)
 );
-
-CREATE INDEX idx_attendance_date ON attendance(attendance_date);
