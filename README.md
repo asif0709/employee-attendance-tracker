@@ -5,17 +5,17 @@ A web-based employee and attendance management application built with Java, Spri
 ## Features
 
 - Dashboard with employee and daily attendance summary cards
-- Employee records displayed from the MySQL database
-- Employee management through a REST API
+- Employee records loaded from MySQL
+- Employee management through REST API (create, view, update, and delete)
 - Attendance marking for Present, Absent, and Leave
-- Attendance history with employee names, dates, check-in, check-out, and status
-- Browser-based frontend served by Spring Boot
+- Attendance history showing employee names, dates, check-in, check-out, and status
+- Responsive browser-based frontend served by Spring Boot
 
 ## Technology stack
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Java, Spring Boot |
+| Backend | Java 25, Spring Boot |
 | Persistence | Spring Data JPA, Hibernate |
 | Database | MySQL |
 | Frontend | HTML, CSS, JavaScript |
@@ -26,23 +26,15 @@ A web-based employee and attendance management application built with Java, Spri
 ```text
 employee-attendance-tracker/
 ├── src/
-│   └── main/
-│       ├── java/com/asif/employee_attendance/
-│       │   ├── Employee.java
-│       │   ├── EmployeeRepository.java
-│       │   ├── EmployeeService.java
-│       │   ├── EmployeeController.java
-│       │   ├── AttendanceRepository.java
-│       │   ├── AttendanceService.java
-│       │   ├── AttendanceController.java
-│       │   └── EmployeeAttendanceWebApplication.java
-│       └── resources/
-│           ├── static/
-│           │   ├── index.html
-│           │   ├── style.css
-│           │   └── script.js
-│           └── application.properties
-├── .gitignore
+│   ├── main/
+│   │   ├── java/com/asif/employee_attendance/
+│   │   └── resources/
+│   │       ├── static/          # HTML, CSS, JavaScript
+│   │       └── application.properties
+│   └── test/
+├── sql/schema.sql
+├── .github/workflows/ci.yml
+├── Dockerfile
 ├── mvnw
 ├── mvnw.cmd
 └── pom.xml
@@ -50,64 +42,138 @@ employee-attendance-tracker/
 
 ## Requirements
 
-- Java 25 or a compatible JDK supported by the Maven project
-- MySQL Server
-- The Maven wrapper included in this repository
-
-## Database configuration
-
-Create or use a MySQL database named `employee_attendance`, with the employee and attendance tables expected by the JPA entities.
-
-Set the database password as an environment variable. Do not hard-code credentials or commit passwords to Git.
-
-### Windows PowerShell
-
-For the current terminal session:
-
-```powershell
-$env:DB_PASSWORD = Read-Host "Enter MySQL password"
-```
-
-Check that the variable is set without displaying its value:
-
-```powershell
-if ($env:DB_PASSWORD) { "DB_PASSWORD is configured" } else { "DB_PASSWORD is missing" }
-```
-
-The application reads the password from `DB_PASSWORD` through `application.properties`.
+- JDK 25
+- MySQL Server 8.x (or a compatible MySQL server)
+- Git
 
 ## Run locally
 
-Open PowerShell in the project root (the folder containing `pom.xml`) and run:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/asif0709/employee-attendance-tracker.git
+cd employee-attendance-tracker
+```
+
+### 2. Create the database and tables
+
+Run the schema script from the project root:
+
+```bash
+mysql -u root -p < sql/schema.sql
+```
+
+The schema creates the `employee_attendance` database and the `employees` and `attendance` tables used by the application's JPA entities.
+
+### 3. Configure database environment variables
+
+The application reads its connection settings from environment variables. Do not commit database passwords.
+
+**Windows PowerShell:**
+
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/employee_attendance"
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = Read-Host "Enter MySQL password"
+```
+
+**Git Bash:**
+
+```bash
+export DB_URL="jdbc:mysql://localhost:3306/employee_attendance"
+export DB_USERNAME="root"
+read -s -p "Enter MySQL password: " DB_PASSWORD
+export DB_PASSWORD
+echo
+```
+
+### 4. Start the application
+
+**Windows PowerShell:**
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Then open:
+**macOS / Linux / Git Bash:**
 
-```text
-http://localhost:8080
+```bash
+chmod +x mvnw
+./mvnw spring-boot:run
 ```
 
-## REST endpoints
+Open [http://localhost:8080](http://localhost:8080) in your browser.
+
+## Run tests
+
+With a reachable MySQL database configured:
+
+**Windows PowerShell:**
+
+```powershell
+.\mvnw.cmd test
+```
+
+**macOS / Linux / Git Bash:**
+
+```bash
+./mvnw test
+```
+
+GitHub Actions also runs the Maven test suite against a temporary MySQL service for pushes and pull requests.
+
+## REST API
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/employees` | List employees |
+| GET | `/api/employees/{id}` | Get an employee |
 | POST | `/api/employees` | Create an employee |
 | PUT | `/api/employees/{id}` | Update an employee |
 | DELETE | `/api/employees/{id}` | Delete an employee |
 | GET | `/api/attendance` | List attendance records |
 | POST | `/api/attendance` | Mark attendance |
 
+## Configuration reference
+
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `DB_URL` | JDBC connection URL | `jdbc:mysql://localhost:3306/employee_attendance` |
+| `DB_USERNAME` | Database username | `root` |
+| `DB_PASSWORD` | Database password | Required |
+| `PORT` | HTTP port | `8080` |
+
+## Docker
+
+Build the image:
+
+```bash
+docker build -t attendease .
+```
+
+Run it (the MySQL database must be reachable from the container):
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e DB_URL="jdbc:mysql://host.docker.internal:3306/employee_attendance" \
+  -e DB_USERNAME="root" \
+  -e DB_PASSWORD="your-password" \
+  attendease
+```
+
+For production, use a managed MySQL database, a dedicated least-privilege database user, and secrets stored in your hosting provider's environment settings.
+
 ## Security and repository hygiene
 
-- Keep database passwords in environment variables.
-- Do not commit `.env`, IDE settings, compiled classes, or Maven build output.
-- Review changes before pushing: `git status` and `git diff`.
+- Keep database credentials in environment variables or your hosting provider's secret manager.
+- Never commit real passwords, API keys, or production credentials.
+- Build output, IDE settings, and local environment files are excluded through `.gitignore`.
+
+## Screenshots and live demo
+
+Screenshots and a public deployment URL will be added after the application has been captured running and deployed. No demo URL is published yet.
 
 ## Author
 
 **Shaik Police Asif**  
-GitHub: https://github.com/asif0709
+GitHub: [asif0709](https://github.com/asif0709)
